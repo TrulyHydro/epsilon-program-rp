@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Roster :: The Epsilon Program</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
+<body>
+
+<table class="shell">
+<tr><td class="header" colspan="2">
+  <img src="logo.svg" width="90" height="90" alt="Epsilon"><br>
+  <div class="logo-title">EPSILON PROGRAM</div>
+  <div class="tagline">~ you are already happy. you just don't know it yet. ~</div>
+</td></tr>
+<tr><td colspan="2" class="marquee-bar">
+  <marquee scrollamount="4">&#9733; KIFFLOM, BROTHERS AND SISTERS &#9733; You are happy. You just don't know it yet. &#9733; Have you completed your Identity Evaluation today? &#9733; Kraff is watching. Kraff is pleased. &#9733; Donations are not mandatory. They are expected. &#9733; Check the Roster. Know your Rank. &#9733;</marquee>
+</td></tr>
+<tr>
+<td class="nav">
+  <div class="navbox">
+    <div class="navtitle">:: THE PATH ::</div>
+    <ul>
+      <li><a href="index.html"><b>Welcome</b></a></li>
+      <li><a href="tenets.html">The Twelve Tenets</a></li>
+      <li><a href="history.html">History of the Program</a></li>
+      <li><a href="truth.html">The Truth</a></li>
+      <li><a href="evaluation.html">Identity Evaluation</a></li>
+      <li><a href="roster.html"><b>The Roster</b></a></li>
+      <li><a href="guestbook.html">Sign the Guestbook</a></li>
+    </ul>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: YOUR STANDING ::</div>
+    <div class="navnote center" id="standing">You are not yet on the Roster.<br><a href="evaluation.html">Begin here &raquo;</a></div>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: VISITORS ::</div>
+    <div class="navnote center">
+      You are seeker #<br>
+      <span class="counter" id="hits">0157084</span><br><br>
+      <span class="small">since 12/2004</span>
+    </div>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: DID YOU KNOW? ::</div>
+    <div class="navnote" id="dyk">The world is 157 years old.</div>
+  </div>
+  <div class="center">
+    <span class="construction"><span>UNDER CONSTRUCTION</span></span>
+  </div>
+</td>
+
+<td class="content">
+  <h1>The Roster of the Faithful</h1>
+  <p>
+    Every Epsilonist is written here by name and by their <b>Rank</b>.
+    Rank is earned through pledges and nothing else. Kraff does not accept excuses. Kraff accepts all major cards.
+  </p>
+  <p class="small">The Roster lives in your own browser. Pledges are pretend: no real money is ever collected.</p>
+
+  <div id="flash" class="flash"></div>
+
+  <!-- ===== Your entry / joining ===== -->
+  <div id="mybox"></div>
+
+  <!-- ===== The roster table ===== -->
+  <h3>&raquo; THE FAITHFUL</h3>
+  <p>
+    Show: <select id="filter" onchange="drawRoster()"><option value="all">All Ranks</option></select>
+    &nbsp; Order by: <select id="sort" onchange="drawRoster()">
+      <option value="rank">Rank (highest first)</option>
+      <option value="joined">Date joined</option>
+      <option value="name">Chosen name</option>
+    </select>
+    &nbsp; <span class="small" id="count"></span>
+  </p>
+  <table class="data" id="roster"></table>
+
+  <h3>&raquo; THE UNSAVEABLES</h3>
+  <p class="small">These souls were evaluated and found wanting. They may read our pages, but they may never be written among the faithful.</p>
+  <table class="data" id="unsave"></table>
+
+  <!-- ===== The Ranks ===== -->
+  <h2>The Ranks of Epsilonism</h2>
+  <p>
+    The five Ranks follow the path walked by the faithful in <b>The Truth</b>: an offering of $500,
+    then $5,000, then $10,000, then $25,000 for the holy robes. No one but Our Founder stands above the robes.
+  </p>
+  <table class="data" id="ranks"></table>
+
+
+<script>
+var SEED = [
+  { name: 'The Founder',      office: 'Founder &amp; Leader', city: 'Los Santos', joined: '1984', special: 'founder' },
+  { name: 'Chuck Torrisi',    office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
+  { name: 'Tony Torrisi',     office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
+  { name: 'Lorenzo Russo',    office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
+  { name: 'Calliope Bianchi', office: '', city: 'Los Santos', joined: '2026', pledged: 15500 },
+  { name: 'Marco Moretti',    office: '', city: 'Los Santos', joined: '2026', pledged: 15500 }
+];
+var SEED_UNSAVE = [
+  { name: 'T.P.',              city: 'Sandy Shores',  reason: 'IP address unsaveable' },
+  { name: 'F.C.',              city: 'Strawberry',    reason: 'IP address unsaveable' },
+  { name: 'A Redhead',         city: 'Del Perro',     reason: 'Red hair' },
+  { name: 'The Online One',    city: 'Los Santos',    reason: 'IP address unsaveable' }
+];
+var CITIES = ['Los Santos', 'Rockford Hills', 'Vinewood Hills', 'Del Perro', 'Sandy Shores', 'Paleto Bay', 'Grand Senora',
+              'Blaine County', 'San Fierro', 'Las Venturas', 'Liberty City', 'Alderney', 'Vice City', 'Elsewhere (unknown Paradigm)'];
+
+function flash(msg) {
+  var f = document.getElementById('flash');
+  f.innerHTML = msg; f.style.display = 'block';
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function allMembers() {
+  var me = epsGet('eps_me', null);
+  var recruits = epsGet('eps_recruits', []);
+  var list = SEED.map(function (s) { var o = {}; for (var k in s) o[k] = s[k]; return o; });
+  recruits.forEach(function (r) { list.push({ name: r.name, office: 'Recruited by ' + epsEsc(me ? me.name : 'a Brother'), city: r.city, joined: r.joined, pledged: 0, recruit: true }); });
+  if (me && !me.unsaveable) list.push({ name: me.name, office: me.birthmark ? 'Possible descendant of Kraff' : 'You', city: me.city, joined: me.joined, pledged: me.pledged, isMe: true });
+  return list;
+}
+
+function rankIndex(m) {
+  if (m.special === 'founder') return 99;
+  return EPS_RANKS.indexOf(epsRankFor(m.pledged));
+}
+
+function badge(m) {
+  if (m.special === 'founder') return '<span class="rankbadge founder">' + EPS_SPECIAL.founder.num + '</span> ' + EPS_SPECIAL.founder.title;
+  var r = epsRankFor(m.pledged), i = EPS_RANKS.indexOf(r);
+  return '<span class="rankbadge' + (i === EPS_RANKS.length - 1 ? ' high' : '') + '">' + r.num + '</span> ' + r.title;
+}
+
+function drawRoster() {
+  var filter = document.getElementById('filter').value;
+  var sort = document.getElementById('sort').value;
+  var list = allMembers();
+  if (filter !== 'all') list = list.filter(function (m) { return String(rankIndex(m)) === filter; });
+  list.sort(function (a, b) {
+    if (sort === 'name') return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+    if (sort === 'joined') return String(a.joined).slice(-4) - String(b.joined).slice(-4);
+    return rankIndex(b) - rankIndex(a) || (b.pledged || 0) - (a.pledged || 0);
+  });
+  var html = '<tr><th width="20">#</th><th>Chosen Name</th><th>Rank</th><th>Office / Note</th><th>From</th><th>Pledged</th><th>Joined</th></tr>';
+  list.forEach(function (m, i) {
+    var note = [m.office, m.note ? '<i>' + m.note + '</i>' : ''].filter(Boolean).join('<br>');
+    html += '<tr' + (m.isMe ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + epsEsc(m.name) + (m.isMe ? ' &#9733;' : '') + '</td><td>' + badge(m) +
+      '</td><td>' + (note || '&mdash;') + '</td><td>' + epsEsc(m.city) + '</td><td>' + (m.special === 'founder' ? '<i>all of it</i>' : epsMoney(m.pledged)) +
+      '</td><td>' + epsEsc(m.joined) + '</td></tr>';
+  });
+  if (!list.length) html += '<tr><td colspan="7" class="center"><i>No one of this Rank yet. Perhaps it could be you.</i></td></tr>';
+  document.getElementById('roster').innerHTML = html;
+  document.getElementById('count').innerHTML = list.length + ' soul' + (list.length === 1 ? '' : 's') + ' shown';
+
+  var me = epsGet('eps_me', null);
+  var un = SEED_UNSAVE.slice();
+  if (me && me.unsaveable) un.push({ name: me.name, city: me.city, reason: 'Red hair (self-declared)', isMe: true });
+  var uh = '<tr><th>Name</th><th>From</th><th>Reason</th></tr>';
+  un.forEach(function (u) {
+    uh += '<tr' + (u.isMe ? ' class="me"' : '') + '><td><span class="rankbadge unsave">' + EPS_SPECIAL.unsaveable.num + '</span> ' + epsEsc(u.name) +
+      '</td><td>' + epsEsc(u.city) + '</td><td>' + epsEsc(u.reason) + '</td></tr>';
+  });
+  document.getElementById('unsave').innerHTML = uh;
+}
+
+function drawRanks() {
+  var html = '<tr><th width="40">Rank</th><th width="170">Title</th><th width="90">Pledged</th><th>Meaning</th></tr>';
+  html += '<tr><td><span class="rankbadge founder">' + EPS_SPECIAL.founder.num + '</span></td><td><b>' + EPS_SPECIAL.founder.title + '</b></td><td><i>all of it</i></td><td>' + EPS_SPECIAL.founder.lore + '</td></tr>';
+  for (var i = EPS_RANKS.length - 1; i >= 0; i--) {
+    var r = EPS_RANKS[i];
+    html += '<tr><td><span class="rankbadge' + (i === EPS_RANKS.length - 1 ? ' high' : '') + '">' + r.num + '</span></td><td><b>' + r.title + '</b></td><td>' + epsMoney(r.min) + '+</td><td>' + r.lore + '</td></tr>';
+  }
+  html += '<tr><td><span class="rankbadge unsave">' + EPS_SPECIAL.unsaveable.num + '</span></td><td><b>' + EPS_SPECIAL.unsaveable.title + '</b></td><td>&mdash;</td><td>' + EPS_SPECIAL.unsaveable.lore + '</td></tr>';
+  document.getElementById('ranks').innerHTML = html;
+
+  var sel = document.getElementById('filter');
+  var opts = '<option value="all">All Ranks</option><option value="99">&#949; The Founder</option>';
+  for (var j = EPS_RANKS.length - 1; j >= 0; j--) opts += '<option value="' + j + '">' + EPS_RANKS[j].num + ' &mdash; ' + EPS_RANKS[j].title + '</option>';
+  sel.innerHTML = opts;
+}
+
+function drawMe() {
+  epsDrawStanding();
+  var box = document.getElementById('mybox');
+  var me = epsGet('eps_me', null);
+  var ev = epsGet('eps_eval', null);
+
+  if (!me && !ev) {
+    box.innerHTML = '<div class="card center"><p><b>You are not yet on the Roster.</b></p>' +
+      '<p>Every Epsilonist must first pass the <b>Identity Evaluation</b>.</p>' +
+      '<a class="btn" href="evaluation.html">TAKE THE EVALUATION &gt;&gt;</a></div>';
+    return;
+  }
+
+  if (!me) {
+    var copts = CITIES.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+    box.innerHTML = '<div class="card"><div class="cardname">Join the Roster</div>' +
+      '<p>Your evaluation is complete. Choose the name by which the faithful will know you. ' +
+      '<b>Do not use your true name.</b> The Program never speaks it.</p>' +
+      '<table><tr><td><b>Chosen name:</b></td><td><input type="text" id="jname" size="28" maxlength="24" value="' + epsEsc(ev.name || '') + '"></td></tr>' +
+      '<tr><td><b>Where do you dwell?</b></td><td><select id="jcity">' + copts + '</select></td></tr>' +
+      '<tr><td><b>Unusual birthmark?</b></td><td><label><input type="checkbox" id="jmark"> Yes, I may descend from Kraff</label></td></tr>' +
+      '<tr><td></td><td><br><a class="btn" href="#" onclick="join();return false;">WRITE MY NAME ON THE ROSTER</a></td></tr></table></div>';
+    return;
+  }
+
+  if (me.unsaveable) {
+    box.innerHTML = '<div class="card"><div class="cardname">' + epsEsc(me.name) + '</div>' +
+      '<p><span class="rankbadge unsave">' + EPS_SPECIAL.unsaveable.num + '</span> <b class="red">UNSAVEABLE</b></p>' +
+      '<p>Your evaluation revealed red hair. You have been written among the Unsaveables. The Program cannot accept your money. ' +
+      'This is the only time the Program has ever said that.</p>' +
+      '<a class="btn" href="#" onclick="renounce();return false;">Remove me and retake the Evaluation</a></div>';
+    return;
+  }
+
+  var r = epsRankFor(me.pledged), nx = epsNextRank(me.pledged);
+  var pct = nx ? Math.floor((me.pledged - r.min) / (nx.min - r.min) * 100) : 100;
+  var recruits = epsGet('eps_recruits', []);
+  box.innerHTML = '<div class="card">' +
+    '<div class="cardname">' + epsEsc(me.name) + ' &#9733;</div>' +
+    '<p>' + badge(me) + ' &nbsp;&middot;&nbsp; ' + epsEsc(me.city) + ' &nbsp;&middot;&nbsp; joined ' + epsEsc(me.joined) +
+      (me.birthmark ? ' &nbsp;&middot;&nbsp; <i>possible descendant of Kraff</i>' : '') + '</p>' +
+    '<p class="small">' + r.lore + '</p>' +
+    '<p><b>Total pledged:</b> ' + epsMoney(me.pledged) + ' &nbsp; <b>Seekers recruited:</b> ' + recruits.length + '</p>' +
+    '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+    '<p class="small">' + (nx ? epsMoney(nx.min - me.pledged) + ' more until <b>' + nx.num + ' &mdash; ' + nx.title + '</b>' : 'You wear the robes. This is the highest Rank. Further pledges are still gratefully received.') + '</p>' +
+    '<h3>&raquo; MAKE A PLEDGE</h3>' +
+    '<p><a class="btn" href="#" onclick="pledge(500);return false;">$500</a> ' +
+      '<a class="btn" href="#" onclick="pledge(5000);return false;">$5,000</a> ' +
+      '<a class="btn" href="#" onclick="pledge(10000);return false;">$10,000</a> ' +
+      '<a class="btn" href="#" onclick="pledge(25000);return false;">$25,000 (Robes)</a> ' +
+      '</p>' +
+    '<p>Other amount: $<input type="text" id="custom" size="10" maxlength="9"> <a class="btn" href="#" onclick="pledgeCustom();return false;">Pledge</a></p>' +
+    '<h3>&raquo; RECRUIT A SEEKER</h3>' +
+    '<p>Bring a friend to the Program. They enter as a Seeker, and the Program credits you <b>$500</b> in devotion for every soul you bring. (This is not a pyramid. Pyramids are a lie, like dinosaurs.)</p>' +
+    '<p>Their chosen name: <input type="text" id="rname" size="20" maxlength="24"> ' +
+      '<select id="rcity">' + CITIES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select> ' +
+      '<a class="btn" href="#" onclick="recruit();return false;">Recruit</a></p>' +
+    '<hr><p class="small"><a href="#" onclick="renounce();return false;">Renounce the Program</a> (removes you and your recruits from this Roster)</p>' +
+    '</div>';
+}
+
+function join() {
+  var name = document.getElementById('jname').value.trim();
+  if (!name) { alert('Kraff requires a chosen name.'); return; }
+  var ev = epsGet('eps_eval', {});
+  var d = new Date();
+  var me = {
+    name: name,
+    city: document.getElementById('jcity').value,
+    birthmark: document.getElementById('jmark').checked,
+    joined: ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(),
+    pledged: 0,
+    unsaveable: !!ev.red
+  };
+  epsSet('eps_me', me);
+  drawMe(); drawRoster();
+  flash(me.unsaveable ? 'The Program has reviewed your evaluation. We are sorry.' : 'Kifflom, ' + epsEsc(name) + '! You are now a Seeker (Rank I). Your journey begins.');
+}
+
+function pledge(amount) {
+  var me = epsGet('eps_me', null);
+  if (!me || me.unsaveable) return;
+  var before = epsRankFor(me.pledged);
+  me.pledged += amount;
+  epsSet('eps_me', me);
+  var after = epsRankFor(me.pledged);
+  drawMe(); drawRoster();
+  if (after !== before) flash('&#9733; ASCENSION &#9733; Kifflom! You have risen to Rank ' + after.num + ': ' + after.title + '!');
+  else flash('Your pledge of ' + epsMoney(amount) + ' has been received. You feel lighter already.');
+}
+
+function pledgeCustom() {
+  var v = parseInt(document.getElementById('custom').value.replace(/[^0-9]/g, ''), 10);
+  if (!v || v < 1) { alert('Kraff cannot accept nothing.'); return; }
+  pledge(v);
+}
+
+function recruit() {
+  var me = epsGet('eps_me', null);
+  var name = document.getElementById('rname').value.trim();
+  if (!me || !name) { alert('Your recruit needs a chosen name.'); return; }
+  var list = epsGet('eps_recruits', []);
+  var d = new Date();
+  list.push({ name: name, city: document.getElementById('rcity').value, joined: ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() });
+  epsSet('eps_recruits', list);
+  pledge(500);
+  flash('Kifflom! ' + epsEsc(name) + ' has been written on the Roster as a Seeker. $500 in devotion has been credited to you.');
+}
+
+function renounce() {
+  if (!confirm('Renounce the Program? Your name, Rank and recruits will be removed from this Roster. Kraff will be disappointed.')) return;
+  try { localStorage.removeItem('eps_me'); localStorage.removeItem('eps_recruits'); localStorage.removeItem('eps_eval'); } catch (e) {}
+  drawMe(); drawRoster();
+  flash('You have renounced the Program. The trees will remember.');
+}
+
+drawRanks();
+drawMe();
+drawRoster();
+</script>
+</td>
+</tr>
+
+<tr><td class="footer" colspan="2">
+  <a class="badge b1" href="#">EPSILON<br>WEBRING</a>
+  <a class="badge b2" href="#">BEST VIEWED<br>800 x 600</a>
+  <a class="badge b3" href="#">KRAFF<br>APPROVED</a>
+  <a class="badge b4" href="#">NO RED<br>HAIR ZONE</a>
+  <br><br>
+  [ <a href="index.html">Home</a> | <a href="tenets.html">Tenets</a> | <a href="history.html">History</a> |
+    <a href="truth.html">The Truth</a> | <a href="evaluation.html">Evaluation</a> | <a href="roster.html">Roster</a> |
+    <a href="guestbook.html">Guestbook</a> ]<br><br>
+  &copy; The Epsilon Program &middot; Kifflom!<br>
+  Unofficial fan site. Not affiliated with, endorsed by, or connected to Rockstar Games or Take-Two Interactive.
+  Grand Theft Auto and the Epsilon Program are their property. No real money is collected here; all pledges are pretend.<br>
+  Last updated 12/04/2026
+</td></tr>
+</table>
+
+</body>
+</html>

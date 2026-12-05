@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Identity Evaluation :: The Epsilon Program</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
+<body>
+
+<table class="shell">
+<tr><td class="header" colspan="2">
+  <img src="logo.svg" width="90" height="90" alt="Epsilon"><br>
+  <div class="logo-title">EPSILON PROGRAM</div>
+  <div class="tagline">~ you are already happy. you just don't know it yet. ~</div>
+</td></tr>
+<tr><td colspan="2" class="marquee-bar">
+  <marquee scrollamount="4">&#9733; KIFFLOM, BROTHERS AND SISTERS &#9733; You are happy. You just don't know it yet. &#9733; Have you completed your Identity Evaluation today? &#9733; Kraff is watching. Kraff is pleased. &#9733; Donations are not mandatory. They are expected. &#9733; Check the Roster. Know your Rank. &#9733;</marquee>
+</td></tr>
+<tr>
+<td class="nav">
+  <div class="navbox">
+    <div class="navtitle">:: THE PATH ::</div>
+    <ul>
+      <li><a href="index.html"><b>Welcome</b></a></li>
+      <li><a href="tenets.html">The Twelve Tenets</a></li>
+      <li><a href="history.html">History of the Program</a></li>
+      <li><a href="truth.html">The Truth</a></li>
+      <li><a href="evaluation.html">Identity Evaluation</a></li>
+      <li><a href="roster.html"><b>The Roster</b></a></li>
+      <li><a href="guestbook.html">Sign the Guestbook</a></li>
+    </ul>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: YOUR STANDING ::</div>
+    <div class="navnote center" id="standing">You are not yet on the Roster.<br><a href="evaluation.html">Begin here &raquo;</a></div>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: VISITORS ::</div>
+    <div class="navnote center">
+      You are seeker #<br>
+      <span class="counter" id="hits">0157084</span><br><br>
+      <span class="small">since 12/2004</span>
+    </div>
+  </div>
+  <div class="navbox">
+    <div class="navtitle">:: DID YOU KNOW? ::</div>
+    <div class="navnote" id="dyk">The world is 157 years old.</div>
+  </div>
+  <div class="center">
+    <span class="construction"><span>UNDER CONSTRUCTION</span></span>
+  </div>
+</td>
+
+<td class="content">
+  <h1>Identity Evaluation</h1>
+  <p>Answer honestly. Kraff will know if you don't. Your answers are <b>not</b> sent anywhere: this evaluation runs entirely in your browser.</p>
+
+  <form id="evalform" onsubmit="return evaluate();">
+    <div class="quiz-q"><b>1. How old is the world?</b>
+      <label><input type="radio" name="q1"> 4.5 billion years</label><br>
+      <label><input type="radio" name="q1"> 6,000 years</label><br>
+      <label><input type="radio" name="q1"> 157 years</label>
+    </div>
+    <div class="quiz-q"><b>2. Do you ever feel happy without knowing why?</b>
+      <label><input type="radio" name="q2"> Yes</label><br>
+      <label><input type="radio" name="q2"> No</label><br>
+      <label><input type="radio" name="q2"> I don't know (this means yes)</label>
+    </div>
+    <div class="quiz-q"><b>3. Have you ever heard a tree speak?</b>
+      <label><input type="radio" name="q3"> Yes, often</label><br>
+      <label><input type="radio" name="q3"> Not yet</label><br>
+      <label><input type="radio" name="q3"> I am a tree</label>
+    </div>
+    <div class="quiz-q"><b>4. What colour is your hair?</b>
+      <label><input type="radio" name="q4" value="ok"> Brown / Black / Blonde / Grey / None</label><br>
+      <label><input type="radio" name="q4" value="red"> Red</label>
+    </div>
+    <div class="quiz-q"><b>5. How much would you give for eternal happiness?</b>
+      <label><input type="radio" name="q5"> $500</label><br>
+      <label><input type="radio" name="q5"> $5,000</label><br>
+      <label><input type="radio" name="q5"> $25,000 (robes included)</label><br>
+      <label><input type="radio" name="q5"> Everything</label>
+    </div>
+    <div class="quiz-q"><b>6. Do you have any unusual birthmarks?</b>
+      <label><input type="radio" name="q6"> Yes</label><br>
+      <label><input type="radio" name="q6"> No</label><br>
+      <label><input type="radio" name="q6"> I will check</label>
+    </div>
+    <div class="quiz-q"><b>7. Your chosen name (never your true name):</b>
+      <input type="text" id="seekername" size="30" maxlength="40">
+    </div>
+    <div class="center">
+      <input class="btn" type="submit" value="SUBMIT EVALUATION">
+      <input class="btn" type="reset" value="Start Over">
+    </div>
+  </form>
+
+  <div id="result"></div>
+
+  <p class="small" style="margin-top:14px">Fun fact: in GTA V the real in-game evaluation gives the same verdict no matter what you answer. So does ours. Mostly.</p>
+
+<script>
+function evaluate() {
+  var chosen = document.getElementById('seekername').value.trim();
+  var name = epsEsc(chosen || 'Seeker');
+  var red = document.querySelector('input[name="q4"][value="red"]:checked');
+  var box = document.getElementById('result');
+  epsSet('eps_eval', { passed: true, red: !!red, name: chosen });
+  box.style.display = 'block';
+  if (red) {
+    box.innerHTML = '<p class="kifflom red">We are sorry, ' + name + '.</p>' +
+      '<p>Our records indicate you are <b>UNSAVEABLE</b>. Please do not contact the Program again.</p>' +
+      '<p class="small">(You may still read our pages. You will be written among the Unsaveables on the Roster.)</p>' +
+      '<p><a class="btn" href="roster.html">SEE THE ROSTER &gt;&gt;</a></p>';
+  } else {
+    box.innerHTML = '<p class="kifflom">Kifflom, ' + name + '!</p>' +
+      '<p>Congratulations! Your evaluation shows you are a <b>PERFECT CANDIDATE</b> for Epsilonism.</p>' +
+      '<p>You are already happy. You just did not know it.<br>The next step on your path is a small donation of <b>$500</b>.</p>' +
+      '<p><a class="btn" href="roster.html">JOIN THE ROSTER &gt;&gt;</a> &nbsp; <a class="btn" href="truth.html">LEARN THE PATH &gt;&gt;</a></p>';
+  }
+  box.scrollIntoView({ behavior: 'smooth' });
+  return false;
+}
+</script>
+</td>
+</tr>
+
+<tr><td class="footer" colspan="2">
+  <a class="badge b1" href="#">EPSILON<br>WEBRING</a>
+  <a class="badge b2" href="#">BEST VIEWED<br>800 x 600</a>
+  <a class="badge b3" href="#">KRAFF<br>APPROVED</a>
+  <a class="badge b4" href="#">NO RED<br>HAIR ZONE</a>
+  <br><br>
+  [ <a href="index.html">Home</a> | <a href="tenets.html">Tenets</a> | <a href="history.html">History</a> |
+    <a href="truth.html">The Truth</a> | <a href="evaluation.html">Evaluation</a> | <a href="roster.html">Roster</a> |
+    <a href="guestbook.html">Guestbook</a> ]<br><br>
+  &copy; The Epsilon Program &middot; Kifflom!<br>
+  Unofficial fan site. Not affiliated with, endorsed by, or connected to Rockstar Games or Take-Two Interactive.
+  Grand Theft Auto and the Epsilon Program are their property. No real money is collected here; all pledges are pretend.<br>
+  Last updated 12/04/2026
+</td></tr>
+</table>
+
+</body>
+</html>
