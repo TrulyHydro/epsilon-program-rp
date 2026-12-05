@@ -34,6 +34,9 @@ td.header {
   padding: 10px 6px 4px 6px;
 }
 
+/* The emblem has a white backdrop; multiply lets the header gradient show through it. */
+.logo { mix-blend-mode: multiply; }
+
 .logo-title {
   font-family: "Times New Roman", Times, serif;
   font-size: 40px;
