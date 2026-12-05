@@ -93,7 +93,6 @@
 
 <script>
 var SEED = [
-  { name: 'The Founder',      office: 'Founder &amp; Leader', city: 'Los Santos', joined: '1984', special: 'founder' },
   { name: 'Chuck Torrisi',    office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
   { name: 'Tony Torrisi',     office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
   { name: 'Lorenzo Russo',    office: '', city: 'Los Santos', joined: '2026', pledged: 40500 },
@@ -178,7 +177,7 @@ function drawRanks() {
   document.getElementById('ranks').innerHTML = html;
 
   var sel = document.getElementById('filter');
-  var opts = '<option value="all">All Ranks</option><option value="99">&#949; The Founder</option>';
+  var opts = '<option value="all">All Ranks</option>';
   for (var j = EPS_RANKS.length - 1; j >= 0; j--) opts += '<option value="' + j + '">' + EPS_RANKS[j].num + ' &mdash; ' + EPS_RANKS[j].title + '</option>';
   sel.innerHTML = opts;
 }
